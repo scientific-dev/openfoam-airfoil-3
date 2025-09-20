@@ -1,0 +1,40 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      physicalProperties;
+}
+
+thermoType
+{
+    type            hePsiThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState perfectGas;
+    specie          specie;
+    energy          sensibleEnthalpy;
+}
+
+#include "../include/freestream";
+
+mixture
+{
+    specie
+    {
+        molWeight   $molWeight;
+    }
+
+    thermodynamics
+    {
+        Cp          $cp;
+        hf          0;
+    }
+
+    transport
+    {
+        mu          $mu;
+        Pr          $pr;
+    }
+}

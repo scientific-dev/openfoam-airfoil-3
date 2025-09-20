@@ -1,0 +1,61 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      functions;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "../include/freestream"
+
+interval    50;
+angleInDeg  #calc "$angle * 3.14159/180";
+
+forceCoeffs
+{
+    type                forceCoeffs;
+    libs                ("libforces.so");
+    writeControl        timeStep;
+    writeInterval       $interval;
+    log                 true;
+    patches             (airfoil);
+    rhoInf              $rho; 
+    CofR                (0.25 0 0);  
+    pName               p;
+    UName               U;  
+	liftDir             (#calc "-sin($angleInDeg)" #calc "cos($angleInDeg)" 0);
+	dragDir             (#calc "cos($angleInDeg)" #calc "sin($angleInDeg)" 0);
+	magUInf             $speed;
+    pitchAxis           (0 0 1);
+    lRef                1;
+    Aref                1;       
+}
+
+residuals
+{
+    type            residuals;
+    libs            ("libutilityFunctionObjects.so");
+    writeControl    timeStep;
+    writeInterval   $interval;       
+    fields          (p U e k omega nut);  
+}
+
+yPlus
+{
+    type            yPlus;
+    libs            ("libfieldFunctionObjects.so");
+    executeControl  timeStep;
+    executeInterval $interval;
+    writeControl    timeStep;
+    writeInterval   $interval;
+    log             yes;
+}
+
+// ************************************************************************* //

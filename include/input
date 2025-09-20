@@ -1,0 +1,18 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+}
+
+angle           5;
+
+re              3.1e+6;
+
+mu              1.7894e-5;
+rho             1.225;
+molWeight       28.966; // in grams
+cp              1005;
+thermCond       2.5339e-2; // do not confuse with k (turbulent kinetic energy)
+
+tInlet          298;
+pInlet          1e5;

@@ -1,0 +1,37 @@
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+
+#include "../include/freestream";
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (#calc "$speed * cos($angle * 3.14159/180)" #calc "$speed * sin($angle * 3.14159/180)" 0); 
+
+boundaryField
+{
+    freestream
+    {
+        type            freestreamVelocity;
+        freestreamValue $internalField;
+        value           $internalField;
+    }
+
+    airfoil
+    {
+        type            noSlip;
+    }
+    
+    front
+    {
+        type            empty;
+    }
+
+    back
+    {
+        type            empty;
+    }
+}

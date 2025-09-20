@@ -1,0 +1,38 @@
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    object      mut;
+}
+
+#include "../include/freestream";
+
+dimensions      [0 2 -1 0 0 0 0];
+
+internalField   uniform $nutInlet;
+
+boundaryField
+{
+    freestream
+    {
+        type            calculated;
+        value           $internalField;
+    }
+
+    airfoil
+    {
+        // type            nutkWallFunction;
+        type            fixedValue;
+        value           uniform 0;
+    }
+    
+    front
+    {
+        type            empty;
+    }
+
+    back
+    {
+        type            empty;
+    }
+}

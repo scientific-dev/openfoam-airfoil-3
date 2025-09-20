@@ -1,0 +1,25 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+}
+
+refLength   1;
+
+// Airfoil parameters
+xClip   0.08;
+yUpper  0.05;
+yLower  -0.018;
+xTrail  1.01;
+
+// Bias factors
+bf              9.1e+4;
+wakeBf          100;
+
+// Number of divisions
+divNumY         130;
+wakeDivNumX     200;
+centralDivNumX  150;
+arcDivNum       100;
+
+firstCellHeight 7.55197e-6;

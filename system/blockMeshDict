@@ -1,0 +1,172 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+
+#include "../include/meshConstraints"
+
+convertToMeters 1;
+
+domain
+{
+    radius  #calc "$refLength*7.5";
+    xMax    #calc "$radius*2";
+}
+
+invBf   #calc "1/$bf";
+
+geometry
+{
+
+    airfoil
+    {
+        type   triSurface;
+        file   "airfoil.obj";
+    }
+
+    cylinder
+    {
+        type    cylinder;
+        point1  ($!xClip 0 -5);
+        point2  ($!xClip 0 5);
+        radius  $!domain/radius;
+    }
+
+}
+
+vertices
+(
+    project (#neg $!domain/radius 0 0) (cylinder)   // 0
+    project ($!xClip $!domain/radius 0) (cylinder)               // 1
+    project ($!xClip #neg $!domain/radius 0) (cylinder)          // 2
+
+    project (0 0 0) (airfoil)                                                             // 3
+
+    project ($!xClip $!yUpper 0) (airfoil) // 4
+    project ($!xClip $!yLower 0) (airfoil) // 5
+
+    project ($!xTrail 0 0) (airfoil) // 6
+
+    ($!xTrail $!domain/radius 0) // 7
+    ($!xTrail #neg $!domain/radius 0) // 8
+
+    ($!domain/xMax $!domain/radius 0) // 9
+    ($!domain/xMax #neg $!domain/radius 0) // 10
+    ($!domain/xMax 0 0) // 11
+
+    project (#neg $!domain/radius 0 1) (cylinder) 
+    project ($!xClip $!domain/radius 1) (cylinder)               
+    project ($!xClip #neg $!domain/radius 1) (cylinder)          
+
+    project (0 0 1) (airfoil)                                 
+    
+    project ($!xClip $!yUpper 1) (airfoil) 
+    project ($!xClip $!yLower 1) (airfoil) 
+
+    project ($!xTrail 0 1) (airfoil) 
+
+    ($!xTrail $!domain/radius 1) 
+    ($!xTrail #neg $!domain/radius 1)
+
+    ($!domain/xMax $!domain/radius 1) 
+    ($!domain/xMax #neg $!domain/radius 1) 
+    ($!domain/xMax 0 1)
+);
+
+blocks
+(
+    hex (0 3 4 1 12 15 16 13) ($divNumY $arcDivNum 1) simpleGrading ($invBf 1 1)
+    hex (2 5 3 0 14 17 15 12) ($divNumY $arcDivNum 1) simpleGrading ($invBf 1 1)
+
+    hex (4 6 7 1 16 18 19 13) ($centralDivNumX $divNumY 1) simpleGrading (1 $bf 1)
+    hex (2 8 6 5 14 20 18 17) ($centralDivNumX $divNumY 1) simpleGrading (1 $invBf 1)
+
+    hex (8 10 11 6 20 22 23 18) ($wakeDivNumX $divNumY 1) simpleGrading ($wakeBf $invBf 1)
+    hex (6 11 9 7 18 23 21 19) ($wakeDivNumX $divNumY 1) simpleGrading ($wakeBf $bf 1)
+);
+
+edges
+(
+    project 1 0 (cylinder)
+    project 0 2 (cylinder)
+
+    project 4 3 (airfoil)
+    project 3 5 (airfoil)
+    project 4 6 (airfoil)
+    project 5 6 (airfoil)
+
+
+    project 13 12 (cylinder)
+    project 12 14 (cylinder)
+
+    project 16 15 (airfoil)
+    project 15 17 (airfoil)
+    project 16 18 (airfoil)
+    project 17 18 (airfoil)
+);
+
+boundary
+(
+    airfoil
+    {
+        type wall;
+        faces (
+            (3 4 15 16)
+            (4 6 16 18)
+            (5 6 17 18)
+            (3 5 15 17)
+        );
+    }
+
+    inlet
+    {
+        type patch;
+        inGroups (freestream);
+        faces (
+            (8 10 20 22)
+            (2 8 14 20)
+            (0 2 12 14)
+            (0 1 12 13)
+            (1 7 13 19)
+            (7 9 19 21)
+        );
+    }
+
+    outlet
+    {
+        type patch;
+        inGroups (freestream);
+        faces (
+            (10 11 22 23)
+            (11 9 23 21)
+        );
+    }
+
+    back
+    {
+        type empty;
+        faces (
+            (0 3 4 1)
+            (0 2 5 3)
+            (2 8 6 5)
+            (4 6 7 1)
+            (8 10 11 6)
+            (6 11 9 7)
+        );
+    }
+
+    front
+    {
+        type empty;
+        faces (
+            (12 15 16 13)
+            (12 14 17 15)
+            (14 20 18 17)
+            (16 18 19 13)
+            (20 22 23 18)
+            (18 23 21 19)
+        );
+    }
+);

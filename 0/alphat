@@ -1,0 +1,38 @@
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    object      alphat;
+}
+
+#include "../include/freestream";
+
+dimensions      [1 -1 -1 0 0 0 0];
+
+internalField   uniform $alphatInlet;
+
+boundaryField
+{
+    freestream
+    {
+        type        calculated;
+        value       $internalField;
+    }
+
+    airfoil
+    {
+        // type        compressible::alphatWallFunction;
+        type        fixedValue;
+        value       uniform 0;
+    }
+    
+    front
+    {
+        type        empty;
+    }
+
+    back
+    {
+        type        empty;
+    }
+}

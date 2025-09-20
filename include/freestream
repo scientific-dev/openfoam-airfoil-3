@@ -1,0 +1,43 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+}
+
+#include "meshConstraints";
+#include "input";
+
+nu                  #calc "$mu / $rho";
+// turbulentIntensity  #calc "0.16 * pow($re, -1/8)";
+speed               #calc "$re * $nu";
+
+pr                  #calc "$mu * $cp / $thermCond";
+
+// kInlet              #calc "1.5 * pow($speed * $turbulentIntensity, 2)";
+
+omegaWall           #calc "80 * $nu / pow($firstCellHeight, 2)";
+// omegaInlet          #calc "sqrt($kInlet) * 26.082027";
+
+// nutInlet            #calc "$kInlet / $omegaInlet";
+// alphatInlet         #calc "$nutInlet / $pr";
+
+
+// No clue why this works???
+// kInlet 1e-7; // was good at 1e-3 (still good)
+// omegaInlet #calc "sqrt($kInlet) * 26.082027"; // was good at 1
+// alphatInlet 0;
+// nutInlet 0;
+
+turbulentIntensity      0.001;
+kInlet          #calc "1.5 * pow($speed * $turbulentIntensity, 2)";
+epsilon         #calc "pow(0.09, 0.75) * pow($kInlet, 1.5) / (0.08)";
+omegaInlet      #calc "sqrt($kInlet) / (pow(0.09, 0.25) * 0.08)";
+//nutInlet        0;
+nutInlet        #calc "0.09 * pow($kInlet, 2) / $epsilon";
+// nutInlet        #calc "10 * $nu";
+alphatInlet     0;
+
+// kInlet  1;
+// omegaInlet 1;
+// nutInlet 1;
+// alphatInlet 0;

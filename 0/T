@@ -1,0 +1,37 @@
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    object      T;
+}
+
+#include "../include/freestream";
+
+dimensions      [0 0 0 1 0 0 0];
+
+internalField   uniform $tInlet;
+
+boundaryField
+{
+    freestream
+    {
+        type            inletOutlet;
+        inletValue      $internalField;
+        value           $inletValue;
+    }
+
+    airfoil
+    {
+        type            zeroGradient;
+    }
+    
+    front
+    {
+        type            empty;
+    }
+
+    back
+    {
+        type            empty;
+    }
+}
